@@ -153,3 +153,19 @@ test('static contact form cannot transmit information with scripts disabled', as
     await context.close()
   }
 })
+
+test('detailing studio follows scroll and supports manual stages on reduced-motion mobile', async ({page}) => {
+  await page.goto('/')
+  const studio = page.locator('#restoration')
+  await studio.scrollIntoViewIfNeeded()
+  await expect(studio.locator('canvas')).toBeVisible()
+  await studio.evaluate(element => window.scrollTo(0, scrollY + element.getBoundingClientRect().top +
+    .69 * (element.offsetHeight - element.firstElementChild.offsetHeight)))
+  await expect(studio.getByRole('button', {name:'Protect'})).toHaveAttribute('aria-pressed', 'true')
+  await expect(studio.getByText('Lay down the film.')).toBeVisible()
+  await page.setViewportSize({width:390,height:844})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await studio.getByRole('button', {name:'Reveal'}).click()
+  await expect(studio.getByText('Catch the light.')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})

@@ -1,3 +1,4 @@
+import { startRestoration } from './restoration.js'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-600.css'
 import '@fontsource/inter/latin-700.css'
@@ -40,6 +41,9 @@ document.addEventListener('click', (event) => {
   const open = document.querySelector('.nav-services[open]')
   if (open && !open.contains(event.target)) open.open = false
 })
+
+const studio = document.querySelector('.restoration')
+if (studio) startRestoration(studio)
 
 const scenePicker = document.querySelector('.scene-picker')
 scenePicker?.addEventListener('click', (event) => {

@@ -1442,3 +1442,35 @@ summary::-webkit-details-marker {
   .service-explorer { grid-template-columns:1fr; gap:15px; }
   .service-list button { font-size:20px; }
 }
+
+.restoration { position:relative; height:290svh; background:#111014; }
+.restoration-stage { position:sticky; top:0; height:100svh; display:grid; align-items:center; background:radial-gradient(ellipse at 65% 45%,#33303a,#18181c 55%,#101012); }
+.restoration-inner { display:grid; grid-template-rows:auto minmax(0,1fr) auto; height:min(90svh,870px); }
+.restoration-heading { position:relative; z-index:1; padding-top:10px; }
+.restoration-heading h2 { text-transform:none; font-size:clamp(48px,6vw,96px); margin:10px 0 0; }
+.restoration-heading em { font:italic .89em Georgia,serif; color:#ece7dd; }
+.restoration-display { position:relative; isolation:isolate; min-height:0; }
+.restoration-model,.restoration-poster { position:absolute; inset:0 0 0 19%; width:81%; height:100%; }
+.restoration-model canvas { display:block; touch-action:pan-y; }
+.restoration-poster { object-fit:cover; mask-image:linear-gradient(90deg,transparent,#000 30%); }
+.restoration-caption { position:absolute; left:0; bottom:8%; width:24%; }
+.restoration-caption h3 { font-size:clamp(29px,3vw,48px); }
+.restoration-caption p { color:#c8c4c7; margin-top:12px; font-size:14px; }
+.restoration-controls { display:flex; gap:8px; }
+.restoration-controls button { flex:1; text-align:left; border:0; border-top:2px solid #66636b; padding:14px 0; background:transparent; color:#c1bdc0; font-weight:600; }
+.restoration-controls [aria-pressed=true] { color:white; border-color:var(--red); }
+@media(max-width:760px) {
+  .restoration-inner {height:min(87svh,760px);}
+  .restoration-model,.restoration-poster { inset:0; width:100%; height:72%; }
+  .restoration-caption { width:100%; bottom:4%; }
+  .restoration-caption p {font-size:13px; margin-top:6px; max-width:46ch;}
+  .restoration-controls button { font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce), (max-height:460px) {
+  .restoration {height:auto;}
+  .restoration-stage {position:relative;height:auto;min-height:540px;}
+  .restoration-inner {height:520px;}
+}
+.restoration-model {
+  mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
+}
