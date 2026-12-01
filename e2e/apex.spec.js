@@ -169,3 +169,15 @@ test('detailing studio follows scroll and supports manual stages on reduced-moti
   await expect(studio.getByText('Catch the light.')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })
+
+test('studio playback pauses and gallery opens the detailed car', async ({ page }) => {
+  await page.goto('/index.html#restoration')
+  const play = page.getByRole('button', {name:/Play sequence/})
+  await play.click()
+  await page.getByRole('button', {name:/Pause sequence/}).click()
+  await expect(play).toHaveAttribute('aria-pressed','false')
+  await page.goto('/showcase.html')
+  await page.getByRole('button',{name:'Launch 3D rotation'}).click()
+  await expect(page.locator('.vehicle-controls')).toBeVisible({timeout:20000})
+  await page.getByRole('button',{name:'Rotate vehicle left'}).click()
+})

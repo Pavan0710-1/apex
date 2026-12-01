@@ -99,7 +99,7 @@ function footer() {
     site.portfolioUrl +
     '">Want a website like this?' +
     icon('diagonal') +
-    '</a></div></div><div class="wrap foot-bottom"><span>© APEX Auto • Portfolio demonstration</span><a href="#top">BACK TO TOP ↑</a></div></footer>'
+    '</a></div></div><div class="wrap foot-bottom"><span>© APEX Auto • Portfolio demonstration · <a href="./licenses/concept-car.txt">3D model credits</a></span><a href="#top">BACK TO TOP ↑</a></div></footer>'
   )
 }
 

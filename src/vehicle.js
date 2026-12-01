@@ -1,5 +1,4 @@
 import * as THREE from 'three'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { choices } from './content.js'
 
 const profiles = {
@@ -51,7 +50,7 @@ function shell(sections, corner) {
   return geometry
 }
 
-export function mountVehicle(container, { studio = false } = {}) {
+export function mountVehicle(container) {
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 65)
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
@@ -106,7 +105,7 @@ export function mountVehicle(container, { studio = false } = {}) {
     parent.add(mesh)
     return mesh
   }
-  const bodyShell = shape(
+  shape(
     body,
     [
       [-2.08, 0.75, 0.35, 0.64],
@@ -216,51 +215,6 @@ export function mountVehicle(container, { studio = false } = {}) {
     light.position.set(...position)
     scene.add(light)
   }
-  let inspection, pad, scan
-  if (studio) {
-    const room = new RoomEnvironment()
-    const generator = new THREE.PMREMGenerator(renderer)
-    scene.environment = generator.fromScene(room, 0.04).texture
-    room.dispose()
-    generator.dispose()
-    renderer.toneMappingExposure = .92
-    scene.environmentIntensity = .75
-    scene.children.filter(child => child.isLight).forEach(light => { light.intensity *= .45 })
-    glass.color.set(0x0c111a)
-    const tube = (parent, material, points, radius) => {
-      const curve = new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)))
-      parent.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, radius, 6, false), material))
-    }
-    for (const side of [-1, 1]) {
-      tube(cabin, paint, [[side*.71,.75,.94],[side*.67,.97,.62],[side*.60,1.24,.23]], .026)
-      tube(cabin, paint, [[side*.74,.76,-1.1],[side*.70,1.06,-.83],[side*.62,1.22,-.58]], .032)
-      tube(cabin, grille, [[side*.72,.78,-.39],[side*.65,1.25,-.39]], .023)
-      tube(body, grille, [[side*.876,.715,.63],[side*.892,.55,.52],[side*.903,.4,.46],[side*.916,.4,-.68],[side*.915,.68,-.79]], .009)
-      block(body, rims, [.025,.025,.13], [side*.905,.68,-.56])
-      block(body, grille, [.065,.075,1.72], [side*.88,.31,0])
-      block(body, grille, [.065,.14,.075], [side*.56,.82,-1.69])
-    }
-    block(body, paint, [1.78,.05,.22], [0,.918,-1.73])
-    block(body, grille, [1.49,.055,.16], [0,.34,1.98])
-    for (let i = -4; i <= 4; i++) block(body, rims, [.013,.079,.012], [i*.112,.413,2.039])
-    const grid = new THREE.GridHelper(12, 48, 0x835761, 0x393541)
-    grid.position.y = -.008
-    scene.add(grid)
-    inspection = new THREE.LineSegments(
-      new THREE.EdgesGeometry(bodyShell.geometry, 8),
-      new THREE.LineBasicMaterial({ color: 0xff785e, transparent: true })
-    )
-    body.add(inspection)
-    scan = block(body, redLight, [1.9, .012, .018], [0, .91, 0])
-    pad = new THREE.Group()
-    for (const [radius, height, y, material] of [[.135,.042,0,rims],[.12,.06,.046,grille],[.08,.08,.11,redLight]]) {
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 32), material)
-      disc.position.y = y
-      pad.add(disc)
-    }
-    block(pad, grille, [.09,.07,.32], [0,.125,-.12])
-    body.add(pad)
-  }
   let frame
   const draw = () => {
     if (frame) return
@@ -301,27 +255,6 @@ export function mountVehicle(container, { studio = false } = {}) {
   canvas.addEventListener('lostpointercapture', stopDrag)
 
   return {
-    treat(t) {
-      if (!studio) return
-      const correction = THREE.MathUtils.clamp((t - .25) * 4, 0, 1)
-      turntable.rotation.y = -1.8 + t * 1.65
-      turntable.scale.setScalar(1.17)
-      paint.color.setRGB(.13 + correction * .27, .08 - correction * .064, .075 - correction * .057)
-      glass.color.set(0x0c111a)
-      paint.roughness = .87 - correction * .73
-      paint.clearcoat = .12 + correction * .88
-      inspection.material.opacity = Math.max(0, .86 - t * 2.8)
-      scan.visible = t < .25
-      scan.position.z = -1.7 + t * 14
-      pad.visible = t >= .25 && t < .5
-      pad.position.set(.42 * Math.sin(correction * Math.PI * 4), .76 - correction * .12, .9 + .8 * correction)
-      pad.rotation.y = correction * 8
-      const cover = THREE.MathUtils.clamp((t - .5) * 4, 0, 1)
-      protectedPanels[0].visible = t >= .5
-      protectedPanels[0].position.y = .56 * Math.sin(cover * Math.PI)
-      film.opacity = .08 + .52 * Math.sin(cover * Math.PI)
-      draw()
-    },
     rotate(angle) {
       turntable.rotation.y += angle
       draw()

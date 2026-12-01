@@ -9,7 +9,7 @@ export function restorationSection() {
   return `<section class="restoration" id="restoration" aria-label="Interactive detailing process">
     <div class="restoration-stage"><div class="wrap restoration-inner">
       <div class="restoration-heading"><div class="eyebrow"><i></i>INTERACTIVE DETAILING STUDIO</div>
-      <h2>Inside the <em>process.</em></h2></div>
+      <h2>Inside the <em>process.</em></h2><button class="studio-play" type="button" aria-pressed="false">▶ Play sequence</button></div>
       <div class="restoration-display">
         <img class="restoration-poster" src="./media/work.webp" alt="" loading="lazy">
         <div class="restoration-model" role="img" aria-label="Three-dimensional detailing demonstration"></div>
@@ -27,6 +27,28 @@ export function startRestoration(section) {
   const poster = section.querySelector('img')
   const buttons = [...section.querySelectorAll('[data-treatment]')]
   const reduced = matchMedia('(prefers-reduced-motion: reduce), (max-height: 460px)')
+  const play = section.querySelector('.studio-play')
+  let playback = 0
+  function stop() {
+    cancelAnimationFrame(playback)
+    playback = 0
+    play.setAttribute('aria-pressed','false')
+    play.textContent = '▶ Play sequence'
+  }
+  play.addEventListener('click', () => {
+    if (playback) return stop()
+    let start = performance.now() - (progress > .995 ? 0 : progress)*16000
+    play.setAttribute('aria-pressed','true')
+    play.textContent = 'Ⅱ Pause sequence'
+    function advance(now) {
+      show((now-start)/16000)
+      if (progress===1) stop()
+      else playback = requestAnimationFrame(advance)
+    }
+    playback = requestAnimationFrame(advance)
+  })
+  section.addEventListener('wheel',stop,{passive:true})
+  section.addEventListener('touchstart',event => {if (!event.target.closest('button')) stop()}, {passive:true})
   let viewer, progress = 0, selected = -1, frame
   function show(value) {
     progress = Math.max(0, Math.min(1, value))
@@ -34,15 +56,18 @@ export function startRestoration(section) {
     if (selected !== index) {
       selected = index
       const [, title, description, photo] = treatments[index]
+      const caption = section.querySelector('.restoration-caption')
+      if (!reduced.matches) caption.animate([{opacity:.2,transform:'translateY(15px)'},{opacity:1,transform:'none'}],{duration:360})
       section.querySelector('h3').textContent = title
       section.querySelector('.restoration-caption p').textContent = description
       poster.src = './media/' + photo + '.webp'
       buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)))
     }
+    section.style.setProperty('--tour-progress', progress * 100 + '%')
     viewer?.treat(progress)
   }
   function onScroll() {
-    if (frame || reduced.matches) return
+    if (frame || playback || reduced.matches) return
     frame = requestAnimationFrame(() => {
       frame = undefined
       const top = section.getBoundingClientRect().top
@@ -51,6 +76,7 @@ export function startRestoration(section) {
     })
   }
   buttons.forEach((button, i) => button.addEventListener('click', () => {
+    stop()
     const value = (i + 0.5) / 4
     if (!reduced.matches) {
       const start = window.scrollY + section.getBoundingClientRect().top
@@ -62,9 +88,8 @@ export function startRestoration(section) {
     if (!entries.some(entry => entry.isIntersecting)) return
     observer.disconnect()
     try {
-      const { mountVehicle } = await import('./vehicle.js')
-      viewer = mountVehicle(host, { studio: true })
-      viewer.update({})
+      const { mountConcept } = await import('./concept-studio.js')
+      viewer = await mountConcept(host, reduced)
       show(progress)
       poster.hidden = true
     } catch {

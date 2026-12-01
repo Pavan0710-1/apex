@@ -1,0 +1,6 @@
+Car Concept — model and textures by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH.
+Licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+Source and full credits: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+Based on the CC0 concept car by Unity Fan. Khronos and 3D Commerce logos belong to the Khronos Group.
+APEX adaptation: mesh compression, studio materials, lighting and interactive treatment animations.

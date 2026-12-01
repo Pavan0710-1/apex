@@ -171,9 +171,16 @@ if (viewport) {
     load.disabled = true
     help.textContent = 'Loading interactive model…'
     try {
-      const { mountVehicle } = await import('./vehicle.js')
-      viewer = mountVehicle(viewport.querySelector('.vehicle-canvas'))
-      viewer.update(selection)
+      const canvasHost = viewport.querySelector('.vehicle-canvas')
+      if (configurator) {
+        const { mountVehicle } = await import('./vehicle.js')
+        viewer = mountVehicle(canvasHost)
+        viewer.update(selection)
+      } else {
+        const { mountConcept } = await import('./concept-studio.js')
+        viewer = await mountConcept(canvasHost, motion)
+        viewer.treat(.79)
+      }
       viewport.querySelector('.vehicle-image').hidden = true
       load.hidden = true
       controls.hidden = false

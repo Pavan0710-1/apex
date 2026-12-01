@@ -1474,3 +1474,16 @@ summary::-webkit-details-marker {
 .restoration-model {
   mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
 }
+.restoration-stage { background:radial-gradient(ellipse at 68% 53%,#5a5559 0%,#332f35 30%,#1a181d 64%,#101013 100%); }
+.restoration-inner { position:relative; }
+.restoration-heading { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; }
+.restoration-heading .eyebrow { width:100%; }
+.studio-play { background:#17161abb; color:white; border:1px solid #b0aaaf80; border-radius:40px; padding:10px 19px; font-size:12px; }
+.studio-play:hover,.studio-play[aria-pressed=true] { background:#edeae5; color:#201e21; }
+.restoration-controls { position:relative; padding-top:2px; }
+.restoration-controls::before { content:""; position:absolute; inset:0 0 auto; height:2px; background:linear-gradient(to right,#f4454e var(--tour-progress,0%),#ffffff26 0); }
+.restoration-controls button { border:0; }
+.restoration-controls [aria-pressed=true] {color:#ff9c9f;}
+.restoration-model canvas {cursor:grab;}
+.restoration-model canvas:active {cursor:grabbing;}
+@media(max-width:760px) { .studio-play {padding:8px 12px;font-size:11px;} .restoration-heading h2 {font-size:clamp(36px,9vw,56px);} }

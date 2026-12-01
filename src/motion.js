@@ -18,6 +18,14 @@ export function startMotion(preference) {
       ease: 'power4.out',
       clearProps: 'clipPath,transform'
     })
+    gsap.from('.restoration-heading h2', {
+      yPercent: 24, rotationX: -24, transformPerspective: 650,
+      scrollTrigger: { trigger: '.restoration', start: 'top 95%', end: 'top 45%', scrub: true }
+    })
+    gsap.from('.service-detail', {
+      clipPath: 'inset(0 0 0 28%)', scale: .97,
+      scrollTrigger: {trigger: '.service-explorer', start: 'top 95%', end: 'top 35%', scrub: true}
+    })
     gsap.to('.hero-media', {
       yPercent: 12,
       scale: 1.04,
