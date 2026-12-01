@@ -112,19 +112,23 @@ function home() {
   return (
     '<section class="hero">' +
     picture(
-      'hero',
-      '',
-      'class="hero-media" fetchpriority="high" srcset="./media/hero-mobile.webp 850w, ./media/hero.webp 1536w" sizes="100vw"'
+      'alpine',
+      'Silver sports coupe on an alpine road',
+      'class="hero-media" fetchpriority="high" srcset="./media/alpine-mobile.webp 850w, ./media/alpine.webp 1536w" sizes="100vw"'
     ) +
     '<div class="hero-shade"></div><div class="wrap hero-inner">' +
-    eyebrow('THE AUTOMOTIVE STUDIO') +
-    '<h1>PRECISION<br>IN EVERY <em>DETAIL.</em></h1><p>Premium detailing, paint protection and customisation for vehicles worth looking after.</p><div class="button-row">' +
-    btn('packages', 'Explore services') +
+    eyebrow('AUSTRALIAN DETAILING STUDIO') +
+    '<h1>Precision<br>in every <em>detail.</em></h1><p>Premium detailing, paint protection and customisation for vehicles worth looking after.</p><div class="button-row">' +
+    '<a class="button primary" href="#services">Explore services ' + icon('down') + '</a>' +
     btn('configurator', 'Build your package', 'outline') +
     '</div>' +
     '<div class="hero-footer"><a href="#services" class="scroll-link"><span>' +
     icon('down') +
-    '</span> SCROLL TO EXPLORE</a><span class="hero-index"><i></i>EXTERIOR STUDIO</span></div></div></section>' +
+    '</span> SCROLL TO EXPLORE</a><div class="scene-picker" role="group" aria-label="Choose a showcase image">' +
+    [['alpine','On the road'],['hero','In the studio'],['interior','In the cabin']].map(([key,label],index) =>
+      '<button type="button" data-scene="' + key + '" aria-pressed="' + (index === 0) + '" aria-label="' + label + '">' +
+      picture(key, '') + '<span>' + label + '</span></button>').join('') +
+    '</div></div></div></section>' +
     '<div class="feature-bar"><div class="wrap features">' +
     highlights
       .map(

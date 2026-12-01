@@ -41,6 +41,21 @@ document.addEventListener('click', (event) => {
   if (open && !open.contains(event.target)) open.open = false
 })
 
+const scenePicker = document.querySelector('.scene-picker')
+scenePicker?.addEventListener('click', (event) => {
+  const control = event.target.closest('[data-scene]')
+  if (!control || control.getAttribute('aria-pressed') === 'true') return
+  const image = document.querySelector('.hero-media')
+  const key = control.dataset.scene
+  image.removeAttribute('srcset')
+  image.src = './media/' + site.images[key]
+  image.alt = control.getAttribute('aria-label')
+  if (key === 'alpine') image.srcset = './media/alpine-mobile.webp 850w, ./media/alpine.webp 1536w'
+  scenePicker.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false')
+  control.setAttribute('aria-pressed', 'true')
+  if (!motion.matches) image.animate([{filter:'brightness(.6)'},{filter:'brightness(1)'}], {duration:420})
+})
+
 const explorer = document.querySelector('[data-service-explorer]')
 explorer?.addEventListener('click', (event) => {
   const control = event.target.closest('[data-service]')

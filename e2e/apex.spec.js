@@ -38,7 +38,7 @@ test('every static route serves a heading and its referenced images are availabl
 test('mobile navigation and service explorer remain usable without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
-  await expect(page.locator('h1')).toHaveText('PRECISIONIN EVERY DETAIL.')
+  await expect(page.locator('h1')).toHaveText('Precisionin every detail.')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(375)
   await page.getByRole('button', { name: 'Open navigation' }).click()
   await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible()

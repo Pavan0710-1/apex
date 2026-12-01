@@ -7,7 +7,7 @@ export const site = {
   currency: 'AUD',
   booking: { daysAhead: 45, closedDay: 0, times: ['08:00', '09:30', '11:00', '13:00', '14:30', '16:00'] },
   motion: { duration: 1.1, magneticStrength: 0.17 },
-  images: { hero: 'hero.webp', work: 'work.webp', interior: 'interior.webp', side: 'side.webp' },
+  images: { alpine: 'alpine.webp', hero: 'hero.webp', work: 'work.webp', interior: 'interior.webp', side: 'side.webp' },
   seo: {
     description:
       'APEX Auto is a premium Australian automotive detailing, protection and customisation website demonstration by PAVANP.'

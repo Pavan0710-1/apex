@@ -1365,3 +1365,80 @@ summary::-webkit-details-marker {
     background: linear-gradient(270deg, #080809f9, #080809cb 37%, #0808091c);
   }
 }
+
+/* Campaign photography and the studio catalogue */
+.brand { font-style: italic; letter-spacing: -.035em; }
+.brand small { font-style: normal; }
+.nav-quote { background: #f1eee6; color: #171719; border-color: #f1eee6; }
+.nav-quote:hover { color: white; }
+.hero { min-height: clamp(590px, 78svh, 820px); }
+.hero-media { object-position: 60% 58%; }
+.hero-shade {
+  background: linear-gradient(90deg, #0c1115dd, #1013198c 31%, transparent 64%),
+    linear-gradient(0deg, #090c10c9, transparent 28%);
+}
+.hero-inner { padding-bottom: 84px; }
+.hero h1 {
+  font: 700 clamp(80px, 7.5vw, 128px)/.86 var(--head);
+  text-transform: none;
+  letter-spacing: -.038em;
+  margin-block: 22px 20px;
+}
+.hero h1 em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: .91em;
+  letter-spacing: -.075em;
+  color: #f6f1e7;
+}
+.hero p { max-width: 340px; color: #efeee9; }
+.hero .outline { background: #1215197d; backdrop-filter: blur(8px); }
+.hero-footer { padding-top: 16px; border-top: 1px solid #ffffff49; }
+.scene-picker { display:flex; align-items:center; gap: 9px; }
+.scene-picker button {
+  padding: 4px; border: 1px solid #ffffff40; display: flex; align-items: center;
+  background: #101215b8; color: white;
+}
+.scene-picker img { width: 48px; height: 32px; object-fit: cover; }
+.scene-picker span { display:none; padding-inline:9px; font-size:11px; }
+.scene-picker [aria-pressed=true] { border-color:#e6e4dc; }
+.scene-picker [aria-pressed=true] span { display:block; }
+.feature-bar { background: #ebe9e2; border: none; }
+.features a { color:#25272a; border-color:#cfcec8; }
+.features a:last-child { border-color:#cfcec8; }
+.features a:hover { background:#dbd9d2; }
+#services { background: #ebe9e2; box-shadow: 0 0 0 100vmax #ebe9e2; clip-path: inset(0 -100vmax); color:#191b1d; }
+#services .section-head { border-top:1px solid #b8b7b1; padding-top: 30px; }
+#services .eyebrow { color: #535455; }
+#services .section-head em { font: italic .87em/.9 Georgia,serif; color:#5c5f61; }
+.service-explorer { grid-template-columns: .72fr 1.28fr; background: transparent; border:0; gap:clamp(24px,4vw,66px); }
+.service-list button { background:transparent; color:#28292b; border:0; border-bottom:1px solid #bdbcb5; padding-left:0; font:700 clamp(24px,2.3vw,36px)/1 var(--head); }
+.service-list button[aria-pressed=true],.service-list button:hover { color:#a82027; background:transparent; border-left:0; padding-left:8px; }
+.service-detail { color: white; }
+#services .service-detail .eyebrow { color:white; }
+.page-intro.illustrated { border-bottom: 4px solid var(--red); }
+@media(min-width:761px) {
+  .page-intro.illustrated { background:#e8e6e0; color:#191b1e; min-height:420px; display:flex; align-items:center; padding-block:55px; }
+  .page-intro.illustrated img { inset:0 0 0 auto; width:53%; clip-path:polygon(10% 0,100% 0,100% 100%,0 100%); }
+  .page-intro.illustrated::after { display:none; }
+  .page-intro.illustrated .wrap { text-align:left; }
+  .page-intro.illustrated h1,.page-intro.illustrated p { width:43%; margin-left:0; }
+  .page-intro.illustrated h1 { font-size:clamp(50px,6.3vw,105px); }
+  .page-intro.illustrated p,.page-intro.illustrated .eyebrow { color:#47484b; }
+  .page-intro.illustrated .eyebrow { justify-content:flex-start; }
+}
+@media(max-width:760px) {
+  .hero { min-height:clamp(620px,85svh,780px); }
+  .hero-media { height:65%; object-position:70% 55%; mask-image:linear-gradient(#000 65%,transparent); }
+  .hero-shade { background:linear-gradient(0deg,#0b0b0cee,transparent 64%); }
+  .hero-inner { padding-bottom:92px; }
+  .hero h1 { font-size:clamp(58px,12vw,84px); }
+  .hero-footer { padding-top:10px; }
+  .scene-picker { gap:4px; }
+  .scene-picker img { width:37px; height:29px; }
+  .scene-picker [aria-pressed=true] span { display:none; }
+  .hero .button-row { margin-top:17px; }
+  .service-explorer { grid-template-columns:1fr; gap:15px; }
+  .service-list button { font-size:20px; }
+}
