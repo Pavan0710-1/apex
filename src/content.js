@@ -182,6 +182,12 @@ export const guides = [
   ]
 ]
 
+export const recommendations = {
+  daily: { label: 'Daily driver', explanation: 'A practical exterior reset and interior clean for a vehicle used every day.', selection: {detailing:'Exterior', treatment:'Deep clean'} },
+  clarity: { label: 'Paint clarity', explanation: 'Start with correction for swirls, then add a ceramic finish to make maintenance easier.', selection: {detailing:'Exterior + correction', ceramic:'Signature'} },
+  protection: { label: 'Road protection', explanation: 'Cover the front impact areas and finish the remaining paint with ceramic coating.', selection: {protection:'Full front', ceramic:'Signature'} }
+}
+
 export const choices = [
   {
     id: 'type',
@@ -213,6 +219,7 @@ export const choices = [
       ['Midnight blue', 0, '#263960']
     ]
   },
+  {id:'finish', label:'Paint finish preview', values:[['Gloss',0],['Satin',0],['Matte',0]]},
   {
     id: 'detailing',
     label: 'Detailing',
@@ -299,3 +306,9 @@ export const money = (value) =>
     currency: site.currency,
     maximumFractionDigits: 0
   }).format(value)
+
+export const treatmentComparison = [
+  { name:'Ceramic coating', purpose:'Gloss and easier maintenance', coverage:'Bonded surface treatment', impact:'Limited physical impact protection', care:'Gentle washing and regular inspection' },
+  { name:'Paint protection film', purpose:'A physical barrier for vulnerable paint', coverage:'Selected panels or full body', impact:'Helps protect against road debris', care:'Gentle washing and care around edges' },
+  { name:'Paint correction', purpose:'Reduce swirls and restore paint clarity', coverage:'A polishing process on suitable paint', impact:'Preparation and restoration', care:'Safe washing helps limit new marks' }
+]

@@ -181,3 +181,18 @@ test('studio playback pauses and gallery opens the detailed car', async ({ page 
   await expect(page.locator('.vehicle-controls')).toBeVisible({timeout:20000})
   await page.getByRole('button',{name:'Rotate vehicle left'}).click()
 })
+
+test('recommendations, finish selection and treatment comparison work', async ({ page }) => {
+  await page.goto('/configurator.html')
+  await page.getByRole('button', {name:'Road protection',exact:true}).click()
+  await expect(page.getByRole('combobox',{name:'Paint protection film',exact:true})).toHaveValue('Full front')
+  await page.getByRole('button',{name:'Crimson',exact:true}).click()
+  await expect(page.getByRole('combobox',{name:'Exterior colour'})).toHaveValue('Crimson')
+  await page.getByLabel('Paint finish preview').selectOption('Matte')
+  await page.getByRole('button',{name:'Load interactive vehicle'}).click()
+  await expect(page.locator('.vehicle-controls')).toBeVisible({timeout:20000})
+  await page.getByLabel('Paint finish preview').selectOption('Satin')
+  await page.goto('/packages.html')
+  await page.getByLabel('Second treatment').selectOption('2')
+  await expect(page.locator('[data-compare-name]').nth(1)).toHaveText('Paint correction')
+})

@@ -1,5 +1,5 @@
 import { restorationSection } from './restoration.js'
-import { site, services, packages, faq, guides, choices, money } from './content.js'
+import { site, services, packages, faq, guides, choices, money, recommendations, treatmentComparison } from './content.js'
 
 const paths = {
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
@@ -271,7 +271,11 @@ function packagesPage() {
           '</a></article>'
       )
       .join('') +
-    '</div><div class="button-row">' +
+    '</div><div class="treatment-compare"><h2>Choose your protection.</h2><p>Select two treatments to compare their purpose and upkeep.</p><div class="compare-selects">' +
+    ['First treatment','Second treatment'].map((label,i) => '<label>' + label + '<select data-compare-service>' + treatmentComparison.map((item,j) => '<option value="' + j + '"' + (i===j ? ' selected' : '') + '>' + item.name + '</option>').join('') + '</select></label>').join('') +
+    '</div><div class="table-scroll"><table><caption>Treatment comparison</caption><thead><tr><th scope="col">Consideration</th><th scope="col" data-compare-name></th><th scope="col" data-compare-name></th></tr></thead><tbody>' +
+    [['purpose','Purpose'],['coverage','Coverage'],['impact','Protection'],['care','Aftercare']].map(([key,label]) => '<tr data-compare-row="' + key + '"><th scope="row">' + label + '</th><td></td><td></td></tr>').join('') +
+    '</tbody></table></div></div><div class="button-row">' +
     btn('configurator', 'Build a custom package') +
     '</div></section>'
   )
@@ -332,9 +336,13 @@ function configurator() {
     pageIntro(
       'YOUR VEHICLE. YOUR BUILD.',
       'APEX CONFIGURATOR',
-      'Select a vehicle and treatments, see an illustrative 3D preview, and build a sample estimate in AUD.'
+      'Select a vehicle and treatments, see a concept-car colour and finish preview, and build a sample estimate in AUD.'
     ) +
-    '<section class="wrap section config-layout"><form method="dialog" class="config form-panel" aria-label="Configure your vehicle" data-config><fieldset><legend>Vehicle and services</legend><div class="form-grid">' +
+    '<section class="wrap section config-layout"><form method="dialog" class="config form-panel" aria-label="Configure your vehicle" data-config><div class="recommendations"><h2>Find your starting point.</h2><div class="recommendation-buttons">' +
+    Object.entries(recommendations).map(([key,preset]) => '<button type="button" data-recommend="' + key + '" aria-pressed="false">' + preset.label + '</button>').join('') +
+    '</div><p data-recommendation aria-live="polite">Choose a priority to build a suggested package. Adjust every treatment below.</p></div><div class="paint-swatches" role="group" aria-label="Paint colours">' +
+    choices.find(choice => choice.id === 'colour').values.map(([name,,colour]) => '<button type="button" data-colour="' + name + '" aria-label="' + name + '" aria-pressed="' + (name === 'Graphite') + '" style="--swatch:' + colour + '"></button>').join('') +
+    '</div><fieldset><legend>Vehicle and services</legend><div class="form-grid">' +
     choices
       .map(
         (x) =>
@@ -348,7 +356,7 @@ function configurator() {
       )
       .join('') +
     '</div></fieldset><button type="reset" class="text-button">Reset selections</button></form><div class="config-result">' +
-    viewport(true) +
+    viewport(true) + '<p class="preview-note">Concept car previews paint and finish. Vehicle type and size describe the quote vehicle.</p>' +
     '<div class="form-panel"><h2>YOUR ESTIMATE</h2><div class="estimate" data-estimate aria-live="polite"></div><p class="muted">Demonstration pricing only. No request or payment is sent.</p><a class="button primary" href="./quote.html" data-quote-link>Continue to demo quote ' +
     icon('diagonal') +
     '</a></div></div></section>'

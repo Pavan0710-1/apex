@@ -105,6 +105,7 @@ export async function mountConcept(host, reduced) {
   const door = car.getObjectByName('BodyDoorLColor1')
   const closed = door.quaternion.clone()
   const hinge = new THREE.Quaternion(), up = new THREE.Vector3(0,0,1)
+  let custom = null
   let target = 0, t = 0, frame = 0, visible = false, orbit = 0, drag = null, last = 0
   function draw(now) {
     frame = 0
@@ -123,12 +124,14 @@ export async function mountConcept(host, reduced) {
     camera.lookAt(focus)
     const correction = smooth(t,.24,.49)
     paints.forEach(mat => {
-      mat.roughness = .7 - .52*correction
-      mat.clearcoat = .18 + .82*correction
+      mat.roughness = custom ? {Gloss:.17,Satin:.4,Matte:.78}[custom.finish] ?? .17 : .7 - .52*correction
+      mat.clearcoat = custom ? (custom.finish === 'Matte' ? .04 : 1) : .18 + .82*correction
+      if (custom) mat.color.set(custom.colour)
+
     })
     beam.position.set(-2 + smooth(t,0,.25)*4,1.6,1.8)
     const lift = Math.sin(Math.PI*clamp((t-.5)*4,0,1))
-    sheet.visible = t>=.5 && t<.75
+    sheet.visible = custom ? custom.protection !== 'None' : t>=.5 && t<.75
     sheet.position.y = .012 + lift*.48
     film.opacity = .16+lift*.32
     tool.visible = t>=.25 && t<.5
@@ -142,7 +145,7 @@ export async function mountConcept(host, reduced) {
       const hit = ray.intersectObjects(panels,false)[0]
       tool.position.set(x,hit?.point.y ?? hoodBox.max.y,z)
     }
-    door.quaternion.copy(closed).multiply(hinge.setFromAxisAngle(up,-.78*smooth(t,.8,.98)))
+    door.quaternion.copy(closed).multiply(hinge.setFromAxisAngle(up,custom ? 0 : -.78*smooth(t,.8,.98)))
     turntable.rotation.y = orbit
     renderer.render(scene,camera)
     if (t!==target || (tool.visible && !reduced.matches)) request()
@@ -172,5 +175,15 @@ export async function mountConcept(host, reduced) {
   }).observe(host)
   new IntersectionObserver(([entry]) => {visible = entry.isIntersecting; request()}).observe(host)
   document.addEventListener('visibilitychange',request)
-  return { rotate(angle) { orbit += angle; request() }, treat(value) { target = clamp(value,0,1); request() } }
+  return {
+    update(selection) {
+      custom = {
+        colour: {Graphite:'#30333a',Silver:'#a9afb8','Arctic white':'#e2e5e5',Crimson:'#a71229','Midnight blue':'#263960'}[selection.colour] ?? '#30333a',
+        finish:selection.finish,
+        protection:selection.protection
+      }
+      target = .78
+      request()
+    },
+    rotate(angle) { orbit += angle; request() }, treat(value) { target = clamp(value,0,1); request() } }
 }

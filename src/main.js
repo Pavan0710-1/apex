@@ -5,7 +5,7 @@ import '@fontsource/inter/latin-700.css'
 import '@fontsource/barlow-condensed/latin-700.css'
 import '@fontsource/barlow-condensed/latin-800.css'
 import './style.css'
-import { site, services, packages, choices, estimate, money } from './content.js'
+import { site, services, packages, choices, estimate, money, recommendations, treatmentComparison } from './content.js'
 import { icon, pages, render, serviceDetail } from './views.js'
 
 const app = document.getElementById('app')
@@ -157,7 +157,26 @@ if (configurator) {
     }
     quoteLink.href = './quote.html?' + new URLSearchParams(selection)
     viewer?.update(selection)
+    configurator.querySelectorAll('[data-colour]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.colour === selection.colour))
+    })
   }
+  configurator.addEventListener('click', event => {
+    const swatch = event.target.closest('[data-colour]')
+    if (swatch) {
+      configurator.elements.colour.value = swatch.dataset.colour
+      refresh()
+    }
+    const recommendation = event.target.closest('[data-recommend]')
+    if (recommendation) {
+      const preset = recommendations[recommendation.dataset.recommend]
+      for (const name of ['detailing','protection','ceramic','treatment','extra','tint']) configurator.elements[name].value = 'None'
+      for (const [name,value] of Object.entries(preset.selection)) configurator.elements[name].value = value
+      configurator.querySelector('[data-recommendation]').textContent = preset.explanation
+      configurator.querySelectorAll('[data-recommend]').forEach(button => button.setAttribute('aria-pressed',String(button===recommendation)))
+      refresh()
+    }
+  })
   configurator.addEventListener('change', refresh)
   configurator.addEventListener('reset', () => queueMicrotask(refresh))
   refresh()
@@ -172,15 +191,10 @@ if (viewport) {
     help.textContent = 'Loading interactive model…'
     try {
       const canvasHost = viewport.querySelector('.vehicle-canvas')
-      if (configurator) {
-        const { mountVehicle } = await import('./vehicle.js')
-        viewer = mountVehicle(canvasHost)
-        viewer.update(selection)
-      } else {
-        const { mountConcept } = await import('./concept-studio.js')
-        viewer = await mountConcept(canvasHost, motion)
-        viewer.treat(.79)
-      }
+      const { mountConcept } = await import('./concept-studio.js')
+      viewer = await mountConcept(canvasHost, motion)
+      if (configurator) viewer.update(selection)
+      else viewer.treat(.79)
       viewport.querySelector('.vehicle-image').hidden = true
       load.hidden = true
       controls.hidden = false
@@ -348,4 +362,19 @@ if (!motion.matches && matchMedia('(pointer: fine) and (min-width: 761px)').matc
       })
       .catch(() => {})
   }
+}
+
+const comparisonControls = [...document.querySelectorAll('[data-compare-service]')]
+if (comparisonControls.length) {
+  const updateComparison = () => {
+    comparisonControls.forEach((control,index) => {
+      const treatment = treatmentComparison[Number(control.value)]
+      document.querySelectorAll('[data-compare-name]')[index].textContent = treatment.name
+      document.querySelectorAll('[data-compare-row]').forEach(row => {
+        row.querySelectorAll('td')[index].textContent = treatment[row.dataset.compareRow]
+      })
+    })
+  }
+  comparisonControls.forEach(control => control.addEventListener('change',updateComparison))
+  updateComparison()
 }
