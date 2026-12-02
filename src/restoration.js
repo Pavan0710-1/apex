@@ -95,7 +95,7 @@ export function startRestoration(section) {
     } catch {
       host.hidden = true
     }
-  }, { rootMargin: '180px' })
+  }, { rootMargin: '0px' })
   observer.observe(section)
   window.addEventListener('scroll', onScroll, {passive:true})
   window.addEventListener('resize', onScroll)

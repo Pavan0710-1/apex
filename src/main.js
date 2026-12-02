@@ -5,7 +5,7 @@ import '@fontsource/inter/latin-700.css'
 import '@fontsource/barlow-condensed/latin-700.css'
 import '@fontsource/barlow-condensed/latin-800.css'
 import './style.css'
-import { site, services, packages, choices, estimate, money, recommendations, treatmentComparison } from './content.js'
+import { site, services, packages, choices, estimate, money, recommendations, treatmentComparison, serviceSelections } from './content.js'
 import { icon, pages, render, serviceDetail } from './views.js'
 
 const app = document.getElementById('app')
@@ -54,7 +54,7 @@ scenePicker?.addEventListener('click', (event) => {
   image.removeAttribute('srcset')
   image.src = './media/' + site.images[key]
   image.alt = control.getAttribute('aria-label')
-  if (key === 'alpine') image.srcset = './media/alpine-mobile.webp 850w, ./media/alpine.webp 1536w'
+  if (['atelier','alpine'].includes(key)) image.srcset = './media/' + key + '-mobile.webp 850w, ./media/' + key + '.webp 1536w'
   scenePicker.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false')
   control.setAttribute('aria-pressed', 'true')
   if (!motion.matches) image.animate([{filter:'brightness(.6)'},{filter:'brightness(1)'}], {duration:420})
@@ -80,10 +80,21 @@ explorer?.addEventListener('click', (event) => {
 
 for (const comparison of document.querySelectorAll('[data-compare]')) {
   const range = comparison.querySelector('input')
-  range.addEventListener('input', () => {
+  function updateDivider() {
+    comparison.querySelectorAll('[data-cut]').forEach(button => {
+      button.setAttribute('aria-pressed',String(button.dataset.cut === range.value))
+    })
     comparison.style.setProperty('--position', range.value + '%')
     range.setAttribute('aria-valuetext', range.value + '% before')
+  }
+  range.addEventListener('input',updateDivider)
+  comparison.addEventListener('click',event => {
+    const button = event.target.closest('[data-cut]')
+    if (!button) return
+    range.value = button.dataset.cut
+    updateDivider()
   })
+  updateDivider()
 }
 for (const button of document.querySelectorAll('[data-layer-toggle]')) {
   button.addEventListener('click', () => {
@@ -134,6 +145,8 @@ let selection = {}
 if (configurator) {
   const result = document.querySelector('[data-estimate]')
   const quoteLink = document.querySelector('[data-quote-link]')
+  const initial = serviceSelections[params.get('treatmentId')]
+  if (Array.isArray(initial)) configurator.elements[initial[0]].value = initial[1]
   const refresh = () => {
     selection = Object.fromEntries(new FormData(configurator))
     const { selected, total } = estimate(selection)
@@ -156,6 +169,8 @@ if (configurator) {
       result.append(tip)
     }
     quoteLink.href = './quote.html?' + new URLSearchParams(selection)
+    document.querySelector('[data-spec]').textContent = [selection.colour, selection.finish, selection.wheels, selection.tint === 'None' ? 'Clear glass' : selection.tint + ' tint'].join(' · ') +
+      (selection.protection === 'None' ? '' : ' · Highlighted film coverage: ' + selection.protection)
     viewer?.update(selection)
     configurator.querySelectorAll('[data-colour]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.colour === selection.colour))
@@ -177,7 +192,15 @@ if (configurator) {
       refresh()
     }
   })
-  configurator.addEventListener('change', refresh)
+  configurator.addEventListener('change', event => {
+    if (['detailing','protection','ceramic','treatment','extra','tint'].includes(event.target.name)) clearRecommendation()
+    refresh()
+  })
+  function clearRecommendation() {
+    configurator.querySelectorAll('[data-recommend]').forEach(button => button.setAttribute('aria-pressed','false'))
+    configurator.querySelector('[data-recommendation]').textContent = ''
+  }
+  configurator.addEventListener('reset',clearRecommendation)
   configurator.addEventListener('reset', () => queueMicrotask(refresh))
   refresh()
 }
@@ -193,7 +216,17 @@ if (viewport) {
       const canvasHost = viewport.querySelector('.vehicle-canvas')
       const { mountConcept } = await import('./concept-studio.js')
       viewer = await mountConcept(canvasHost, motion)
-      if (configurator) viewer.update(selection)
+      if (configurator) {
+        viewer.update(selection)
+        const selector = document.querySelector('.camera-selector')
+        selector.hidden = false
+        selector.addEventListener('click', event => {
+          const control = event.target.closest('[data-view]')
+          if (!control) return
+          viewer.setView(control.dataset.view)
+          selector.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed',String(button===control)))
+        })
+      }
       else viewer.treat(.79)
       viewport.querySelector('.vehicle-image').hidden = true
       load.hidden = true
@@ -253,8 +286,11 @@ if (form) {
     refreshTimes()
   } else if (choices.some((choice) => choice.values.some(([value]) => value === params.get(choice.id)))) {
     configuration = estimate(Object.fromEntries(params))
-    service.value = 'Custom configured package'
+    const configuredOption = [...service.options].find(option => option.value === 'Custom configured package')
+    configuredOption.disabled = false
+    service.value = configuredOption.value
     const context = form.querySelector('.quote-context')
+    service.addEventListener('change', () => { context.hidden = service.value !== configuredOption.value })
     context.hidden = false
     context.textContent =
       'Configured package: ' +
@@ -306,6 +342,11 @@ if (form) {
           ? configuration?.total
           : (services.find((s) => s.name === service.value)?.price ??
             packages.find((p) => p.name + ' package' === service.value)?.price)
+      if (service.value === 'Custom configured package' && configuration) {
+        for (const item of configuration.selected.filter(item => item.value !== 'None')) {
+          rows.push([item.label, item.value + (item.price && configuration.total ? ' · ' + money(item.price) : '')])
+        }
+      }
       if (price !== undefined) rows.push(['Illustrative estimate', money(price) + ' AUD'])
     }
     const notice = document.createElement('p')

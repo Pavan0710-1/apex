@@ -1,3 +1,5 @@
+import { buildWheelStyles } from './wheel-styles.js'
+import { choices } from './content.js'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
@@ -42,6 +44,22 @@ export async function mountConcept(host, reduced) {
   const hood = car.getObjectByName('BodyHood')
   const panels = []
   const paints = new Set()
+  const sideGlass = new Set()
+  let switchWheels
+  let cameraView = 'Exterior'
+  const framing = {
+    Exterior: [4.0,1.6,3.7,0,.55,.1],
+    Wheels: [2.2,.68,1.95,.81,.35,1.2],
+    Glass: [2.75,1.65,1.35,0,.97,.03]
+  }
+  const shotState = [...framing.Exterior]
+  for (const name of ['BodyDoorLWindow','BodyDoorRWindow','BodyWindowsRearSides','BodyRearwindow']) {
+    car.getObjectByName(name)?.traverse(mesh => {
+      if (!mesh.isMesh) return
+      mesh.material = mesh.material.clone()
+      sideGlass.add(mesh.material)
+    })
+  }
   car.traverse(mesh => {
     if (!mesh.isMesh) return
     for (const mat of [].concat(mesh.material)) {
@@ -65,6 +83,30 @@ export async function mountConcept(host, reduced) {
     sheet.add(layer)
   }
   turntable.add(sheet)
+  const coverageUniform = {value:0}
+  const coverageMat = new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2,
+    uniforms:{level:coverageUniform},
+    vertexShader:`varying float longitudinal; uniform mat4 inverseOrbit;
+      void main(){vec4 world=modelMatrix*vec4(position,1.0); longitudinal=(inverseOrbit*world).z;
+      gl_Position=projectionMatrix*viewMatrix*world;}`,
+    fragmentShader:`varying float longitudinal; uniform float level;
+      void main(){float edge=level<1.5?1.45:(level<2.5?.52:-3.);
+      if(longitudinal<edge)discard;float line=1.-smoothstep(.0,.025,longitudinal-edge);
+      gl_FragColor=vec4(.65,.8,.88,.23+line*.55);}`
+  })
+  coverageMat.uniforms.inverseOrbit={value:new THREE.Matrix4()}
+  let coverage
+  function prepareCoverage() {
+    coverage = new THREE.Group()
+    car.traverse(mesh => {
+      if (!mesh.isMesh || !paints.has(mesh.material)) return
+      const overlay = new THREE.Mesh(mesh.geometry,coverageMat)
+      mesh.matrixWorld.decompose(overlay.position,overlay.quaternion,overlay.scale)
+      coverage.add(overlay)
+    })
+    turntable.add(coverage)
+  }
   const hoodBox = new THREE.Box3().setFromObject(hood)
   const hoodCenter = hoodBox.getCenter(new THREE.Vector3())
   const hoodSize = hoodBox.getSize(new THREE.Vector3())
@@ -117,7 +159,12 @@ export async function mountConcept(host, reduced) {
     const end = shots.findIndex((shot,i) => i>0 && t<=shot[0])
     const a = shots[end-1], b = shots[end]
     const f = smooth(t,a[0],b[0])
-    const v = i => THREE.MathUtils.lerp(a[i],b[i],f)
+    let moving = false
+    if (custom) framing[cameraView].forEach((goal,i) => {
+      shotState[i] = reduced.matches ? goal : THREE.MathUtils.damp(shotState[i],goal,7,delta)
+      moving ||= Math.abs(goal-shotState[i]) > .001
+    })
+    const v = i => custom ? shotState[i-1] : THREE.MathUtils.lerp(a[i],b[i],f)
     focus.set(v(4),v(5),v(6))
     eye.set(v(1),v(2),v(3)).sub(focus).multiplyScalar(Math.max(1,1.58/camera.aspect)).add(focus)
     camera.position.copy(eye)
@@ -131,10 +178,10 @@ export async function mountConcept(host, reduced) {
     })
     beam.position.set(-2 + smooth(t,0,.25)*4,1.6,1.8)
     const lift = Math.sin(Math.PI*clamp((t-.5)*4,0,1))
-    sheet.visible = custom ? custom.protection !== 'None' : t>=.5 && t<.75
+    sheet.visible = !custom && t>=.5 && t<.75
     sheet.position.y = .012 + lift*.48
     film.opacity = .16+lift*.32
-    tool.visible = t>=.25 && t<.5
+    tool.visible = !custom && t>=.25 && t<.5
     if (tool.visible) {
       turntable.rotation.y = 0
       turntable.updateMatrixWorld(true)
@@ -147,8 +194,9 @@ export async function mountConcept(host, reduced) {
     }
     door.quaternion.copy(closed).multiply(hinge.setFromAxisAngle(up,custom ? 0 : -.78*smooth(t,.8,.98)))
     turntable.rotation.y = orbit
+    coverageMat.uniforms.inverseOrbit.value.makeRotationY(-orbit)
     renderer.render(scene,camera)
-    if (t!==target || (tool.visible && !reduced.matches)) request()
+    if (moving || t!==target || (tool.visible && !reduced.matches)) request()
   }
   function request() {
     if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw)
@@ -176,9 +224,25 @@ export async function mountConcept(host, reduced) {
   new IntersectionObserver(([entry]) => {visible = entry.isIntersecting; request()}).observe(host)
   document.addEventListener('visibilitychange',request)
   return {
+    setView(view) {
+      if (framing[view]) cameraView = view
+      orbit = 0
+      request()
+    },
     update(selection) {
+      if (!switchWheels) switchWheels = buildWheelStyles(car,turntable)
+      switchWheels(selection.wheels)
+      const opacity = {None:.25,Light:.38,Medium:.54,'Dark preview':.74}[selection.tint] ?? .25
+      sideGlass.forEach(material => {
+        material.transparent = true
+        material.opacity = opacity
+        material.color.set(selection.tint === 'None' ? '#d5e0e6' : '#283340')
+      })
+      if (!coverage) prepareCoverage()
+      coverageUniform.value = ['None','High-impact areas','Full front','Full body'].indexOf(selection.protection)
+      coverage.visible = coverageUniform.value > 0
       custom = {
-        colour: {Graphite:'#30333a',Silver:'#a9afb8','Arctic white':'#e2e5e5',Crimson:'#a71229','Midnight blue':'#263960'}[selection.colour] ?? '#30333a',
+        colour: choices.find(choice => choice.id === 'colour').values.find(([name]) => name === selection.colour)?.[2] ?? '#30333a',
         finish:selection.finish,
         protection:selection.protection
       }

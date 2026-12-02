@@ -7,7 +7,7 @@ export const site = {
   currency: 'AUD',
   booking: { daysAhead: 45, closedDay: 0, times: ['08:00', '09:30', '11:00', '13:00', '14:30', '16:00'] },
   motion: { duration: 1.1, magneticStrength: 0.17 },
-  images: { alpine: 'alpine.webp', hero: 'hero.webp', work: 'work.webp', interior: 'interior.webp', side: 'side.webp' },
+  images: { atelier: 'atelier.webp', alpine: 'alpine.webp', hero: 'hero.webp', work: 'work.webp', interior: 'interior.webp', side: 'side.webp' },
   seo: {
     description:
       'APEX Auto is a premium Australian automotive detailing, protection and customisation website demonstration by PAVANP.'
@@ -219,6 +219,7 @@ export const choices = [
       ['Midnight blue', 0, '#263960']
     ]
   },
+  {id:'wheels', label:'Wheel style preview', values:[['Factory alloy',0],['Forged five-spoke',0],['Touring turbine',0]]},
   {id:'finish', label:'Paint finish preview', values:[['Gloss',0],['Satin',0],['Matte',0]]},
   {
     id: 'detailing',
@@ -312,3 +313,12 @@ export const treatmentComparison = [
   { name:'Paint protection film', purpose:'A physical barrier for vulnerable paint', coverage:'Selected panels or full body', impact:'Helps protect against road debris', care:'Gentle washing and care around edges' },
   { name:'Paint correction', purpose:'Reduce swirls and restore paint clarity', coverage:'A polishing process on suitable paint', impact:'Preparation and restoration', care:'Safe washing helps limit new marks' }
 ]
+
+export const serviceSelections = {
+  'car-detailing': ['detailing','Exterior'],
+  'ceramic-coating': ['ceramic','Signature'],
+  'paint-protection-film': ['protection','Full front'],
+  'paint-correction': ['detailing','Exterior + correction'],
+  'window-tinting': ['tint','Medium'],
+  'interior-detailing': ['treatment','Deep clean']
+}

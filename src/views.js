@@ -1,5 +1,5 @@
 import { restorationSection } from './restoration.js'
-import { site, services, packages, faq, guides, choices, money, recommendations, treatmentComparison } from './content.js'
+import { site, services, packages, faq, guides, choices, money, recommendations, treatmentComparison, serviceSelections } from './content.js'
 
 const paths = {
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
@@ -113,9 +113,9 @@ function home() {
   return (
     '<section class="hero">' +
     picture(
-      'alpine',
-      'Silver sports coupe on an alpine road',
-      'class="hero-media" fetchpriority="high" srcset="./media/alpine-mobile.webp 850w, ./media/alpine.webp 1536w" sizes="100vw"'
+      'atelier',
+      'A silver grand tourer under the skylight of a concrete gallery',
+      'class="hero-media" fetchpriority="high" srcset="./media/atelier-mobile.webp 850w, ./media/atelier.webp 1672w" sizes="100vw"'
     ) +
     '<div class="hero-shade"></div><div class="wrap hero-inner">' +
     eyebrow('AUSTRALIAN DETAILING STUDIO') +
@@ -126,9 +126,9 @@ function home() {
     '<div class="hero-footer"><a href="#restoration" class="scroll-link"><span>' +
     icon('down') +
     '</span> SCROLL TO EXPLORE</a><div class="scene-picker" role="group" aria-label="Choose a showcase image">' +
-    [['alpine','On the road'],['hero','In the studio'],['interior','In the cabin']].map(([key,label],index) =>
+    [['atelier','The atelier'],['alpine','On the road'],['interior','In the cabin']].map(([key,label],index) =>
       '<button type="button" data-scene="' + key + '" aria-pressed="' + (index === 0) + '" aria-label="' + label + '">' +
-      picture(key, '') + '<span>' + label + '</span></button>').join('') +
+      '<img src="./media/' + key + '-thumb.webp" width="48" height="32" alt="">' + '<span>' + label + '</span></button>').join('') +
     '</div></div></div></section>' +
     restorationSection() +
     '<div class="feature-bar"><div class="wrap features">' +
@@ -212,7 +212,7 @@ const comparison = () =>
   picture('work', 'Detailed dark paint under studio lighting', 'loading="lazy"') +
   '<div class="comparison-before">' +
   picture('work', '', 'loading="lazy"') +
-  '</div><span class="compare-tag before">BEFORE</span><span class="compare-tag after">AFTER</span><span class="compare-line" aria-hidden="true"><span>↔</span></span><input type="range" value="50" min="0" max="100" aria-label="Position the before-and-after divider"></div><figcaption>Illustrative comparison of a hazy and a refined finish.</figcaption></figure>'
+  '</div><span class="compare-tag before">BEFORE</span><span class="compare-tag after">AFTER</span><span class="compare-line" aria-hidden="true"><span>↔</span></span><input type="range" value="50" min="0" max="100" aria-label="Position the before-and-after divider"></div><figcaption><span>Illustrative comparison of a hazy and a refined finish.</span><span class="compare-modes" role="group" aria-label="Compare finish"><button type="button" data-cut="100">Before</button><button type="button" data-cut="50">Split</button><button type="button" data-cut="0">After</button></span></figcaption></figure>'
 const layers = () =>
   '<div class="layer-demo" data-layers><div class="layer-visual" aria-hidden="true"><div class="layer base"></div><div class="layer clear"></div><div class="layer film"></div></div><div>' +
   eyebrow('PROTECTION CROSS-SECTION') +
@@ -233,6 +233,7 @@ function servicePage(s) {
     '</ul><div class="button-row">' +
     btn('quote', 'Request a demo quote', 'primary', '?service=' + encodeURIComponent(s.name)) +
     btn('book', 'Try booking', 'outline', '?service=' + encodeURIComponent(s.name)) +
+    (serviceSelections[s.id] ? btn('configurator','Configure this treatment','outline','?treatmentId=' + s.id) : '') +
     '</div></div></section>' +
     (s.id === 'paint-protection-film' ? '<section class="wrap section">' + layers() + '</section>' : '') +
     (['paint-correction', 'car-detailing'].includes(s.id)
@@ -256,13 +257,13 @@ function packagesPage() {
     packages
       .map(
         (p) =>
-          '<article class="package"><h2>' +
+          '<article class="package"><div class="package-photo">' + picture(['work','interior','side'][packages.indexOf(p)], '', 'loading="lazy"') + '</div><div class="package-copy"><h2>' +
           p.name +
           '</h2><p>' +
           p.description +
           '</p><strong>' +
           money(p.price) +
-          '</strong><small> AUD / DEMO PRICE</small><ul class="process-list">' +
+          '</strong><small> AUD / DEMO PRICE</small></div><ul class="process-list">' +
           p.items.map((x) => '<li>' + icon('sparkle') + x + '</li>').join('') +
           '</ul><a class="button outline" href="./book.html?service=' +
           encodeURIComponent(p.name + ' package') +
@@ -332,35 +333,29 @@ function showcase() {
 }
 
 function configurator() {
-  return (
-    pageIntro(
-      'YOUR VEHICLE. YOUR BUILD.',
-      'APEX CONFIGURATOR',
-      'Select a vehicle and treatments, see a concept-car colour and finish preview, and build a sample estimate in AUD.'
-    ) +
-    '<section class="wrap section config-layout"><form method="dialog" class="config form-panel" aria-label="Configure your vehicle" data-config><div class="recommendations"><h2>Find your starting point.</h2><div class="recommendation-buttons">' +
-    Object.entries(recommendations).map(([key,preset]) => '<button type="button" data-recommend="' + key + '" aria-pressed="false">' + preset.label + '</button>').join('') +
-    '</div><p data-recommendation aria-live="polite">Choose a priority to build a suggested package. Adjust every treatment below.</p></div><div class="paint-swatches" role="group" aria-label="Paint colours">' +
-    choices.find(choice => choice.id === 'colour').values.map(([name,,colour]) => '<button type="button" data-colour="' + name + '" aria-label="' + name + '" aria-pressed="' + (name === 'Graphite') + '" style="--swatch:' + colour + '"></button>').join('') +
-    '</div><fieldset><legend>Vehicle and services</legend><div class="form-grid">' +
-    choices
-      .map(
-        (x) =>
-          '<label>' +
-          x.label +
-          '<select name="' +
-          x.id +
-          '">' +
-          x.values.map(([value]) => '<option>' + value + '</option>').join('') +
-          '</select></label>'
-      )
-      .join('') +
-    '</div></fieldset><button type="reset" class="text-button">Reset selections</button></form><div class="config-result">' +
-    viewport(true) + '<p class="preview-note">Concept car previews paint and finish. Vehicle type and size describe the quote vehicle.</p>' +
-    '<div class="form-panel"><h2>YOUR ESTIMATE</h2><div class="estimate" data-estimate aria-live="polite"></div><p class="muted">Demonstration pricing only. No request or payment is sent.</p><a class="button primary" href="./quote.html" data-quote-link>Continue to demo quote ' +
-    icon('diagonal') +
-    '</a></div></div></section>'
-  )
+  const group = (title, ids) => '<fieldset><legend>' + title + '</legend><div class="form-grid">' +
+    ids.map(id => {
+      const choice = choices.find(item => item.id === id)
+      return '<label>' + choice.label + '<select name="' + id + '">' +
+        choice.values.map(([name]) => '<option>' + name + '</option>').join('') + '</select></label>'
+    }).join('') + '</div></fieldset>'
+  const colours = choices.find(choice => choice.id === 'colour')
+  return '<section class="wrap build-title">' + eyebrow('APEX CONFIGURATOR') +
+    '<h1>The finish <em>studio.</em></h1><p>Style the concept car, then tailor a care package for your own vehicle.</p></section>' +
+    '<section class="wrap build-layout"><div class="build-preview" id="appearance-preview">' + viewport(true) +
+    '<div class="camera-selector" role="group" aria-label="Preview angle" hidden>' +
+    ['Exterior','Wheels','Glass'].map((view,i) => '<button type="button" data-view="'+view+'" aria-pressed="'+(i===0)+'">'+view+'</button>').join('') +
+    '</div><p class="preview-note" data-spec></p></div><div class="build-options"><form method="dialog" class="config form-panel" aria-label="Configure your vehicle" data-config>' +
+    '<div class="paint-swatches" role="group" aria-label="Paint colours">' +
+    colours.values.map(([name,,colour]) => '<button type="button" data-colour="'+name+'" aria-label="'+name+'" title="'+name+'" aria-pressed="'+(name==='Graphite')+'" style="--swatch:'+colour+'"></button>').join('') +
+    '</div>' + group('Appearance',['colour','finish','wheels','tint']) + '<a class="preview-return text-link" href="#appearance-preview">View appearance preview ↑</a>' +
+    '<div class="recommendations"><h2>Service selection</h2><p>Choose a starting package or select individual treatments below.</p><div class="recommendation-buttons">' +
+    Object.entries(recommendations).map(([key,item]) => '<button type="button" data-recommend="'+key+'" aria-pressed="false">'+item.label+'</button>').join('') +
+    '</div><p data-recommendation aria-live="polite"></p></div>' +
+    group('Treatments',['detailing','protection','ceramic','treatment','extra']) +
+    group('Your vehicle',['type','size','budget']) +
+    '<button type="reset" class="text-button">Reset selections</button></form><div class="form-panel build-estimate"><h2>Your estimate</h2><div class="estimate" data-estimate aria-live="polite"></div><p class="muted">Indicative AUD pricing for this demonstration.</p><a class="button primary" href="./quote.html" data-quote-link>Continue to demo quote ' +
+    icon('diagonal') + '</a></div></div></section>'
 }
 
 const field = (name, label, type = 'text', extra = '') =>
@@ -391,7 +386,7 @@ function appointment(mode) {
     : field('vehicle', 'Vehicle make and model', 'text', 'maxlength="100"') +
       '<label>Service<select name="service" required>' +
       serviceOptions +
-      '<option>Custom configured package</option></select></label><p class="span quote-context" hidden></p>'
+      '<option disabled>Custom configured package</option></select></label><p class="span quote-context" hidden></p>'
   return (
     pageIntro(
       book ? 'BOOK A VISIT.' : 'REQUEST A QUOTE.',
